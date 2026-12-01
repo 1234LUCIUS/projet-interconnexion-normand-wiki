@@ -18,7 +18,7 @@ Le projet porte une **vocation d’intérêt général et d’utilité publique 
 
 Le projet repose sur des appareils LoRa basse consommation qui peuvent communiquer directement entre eux et relayer certains messages de nœud en nœud. Un appareil peut être utilisé par une personne — rôle **Companion** — ou installé sur un point fixe pour étendre la couverture — rôle **Repeater**.
 
-![Companion, Repeater et Room Server dans un réseau radio maillé normand](assets/illustrations/meshcore-roles.webp) {: loading="lazy" decoding="async"}
+![Companion, Repeater et Room Server dans un réseau radio maillé normand](assets/illustrations/meshcore-roles.webp) 
 
 > **Notre ambition :** bâtir, site après site, un maillage de répéteurs autorisés, installés pour durer, documentés et entretenus avec les partenaires locaux.
 
