@@ -17,7 +17,7 @@ MeshCore est un firmware et un ensemble d’outils open source pour créer des r
 
 Le Projet d’Interconnexion Normand migre progressivement vers MeshCore. Pendant cette transition, certains nœuds peuvent encore fonctionner sous Meshtastic. Vérifiez le logiciel utilisé par le groupe ou le relais que vous souhaitez rejoindre avant de flasher votre appareil.
 
-![Schéma animé du fonctionnement d’un réseau MeshCore](../assets/meshcore-fonctionnement.gif) {: loading="lazy" decoding="async"}
+<img src="../assets/meshcore-fonctionnement.gif" alt="Schéma animé du fonctionnement d’un réseau MeshCore" loading="lazy" decoding="async">
 
 ### Lire le schéma en quelques secondes
 
