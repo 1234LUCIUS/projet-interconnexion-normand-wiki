@@ -10,7 +10,7 @@ theme_url: "/explorer-le-wiki.html#demarrer"
 
 ![Choix du réseau selon l’usage](assets/choisir-meshtastic-ou-meshcore.webp)
 
-![Companion, Repeater et Room Server dans un réseau MeshCore normand](assets/illustrations/meshcore-roles.webp) {: loading="lazy" decoding="async"}
+<img src="assets/illustrations/meshcore-roles.webp" alt="Companion, Repeater et Room Server dans un réseau MeshCore normand" loading="lazy" decoding="async">
 
 Le Projet d’Interconnexion Normand utilise encore les deux environnements, mais il **bascule de plus en plus vers MeshCore**. Cette évolution est progressive : pour toute nouvelle contribution à l’infrastructure normande, l’orientation recommandée est **MeshCore** ; Meshtastic reste pertinent pour certains usages mobiles ou ponctuels et pour les appareils déjà en service.
 
