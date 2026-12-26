@@ -1,331 +1,141 @@
----
-layout: wiki
-title: "Flasher et configurer un appareil MeshCore"
-description: "Tutoriel pour flasher un appareil MeshCore en Companion, Repeater ou Room Server, puis appliquer les commandes normandes par département."
-theme: "Configurer MeshCore"
-theme_url: "/explorer-le-wiki.html#meshcore"
----
 
-# Flasher et configurer un appareil MeshCore
+# Partie 3 — Configurer l’administration distante sans CLI
 
-![Préparer un nœud LoRa avant de choisir et flasher son firmware](../assets/illustrations/first-node-setup.webp)
+Cette méthode utilise le **panneau officiel de configuration USB MeshCore** :
 
-Ce guide explique comment installer MeshCore sur un appareil LoRa compatible. Il distingue deux usages :
+**[Ouvrir MeshCore Repeater / Room server USB setup](https://config.meshcore.io/)**
 
-- **Companion** : votre nœud personnel, relié au téléphone ou à l’ordinateur ;
-- **Repeater** : un répéteur permanent, installé pour étendre la couverture.
+Il n’est pas nécessaire d’utiliser la CLI pour préparer l’administration distante. Le panneau USB permet de renseigner le nom du Repeater, sa position, la fréquence, les paramètres radio, le mot de passe administrateur et, si nécessaire, le mot de passe invité.
 
-Pour le Projet d’Interconnexion Normand, un nouveau membre doit commencer par un **Companion**. Le rôle **Repeater** est réservé à un appareil dédié, un emplacement autorisé et une personne chargée de la maintenance.
+La [FAQ officielle MeshCore](https://docs.meshcore.io/faq/) indique que ce panneau sert à configurer un Repeater ou un Room Server après le flash, notamment le nom, la fréquence, les paramètres associés, la position et les mots de passe. La configuration se fait avec le Repeater relié par USB à un ordinateur utilisant Chrome ou un navigateur compatible Web Serial.
 
-## Avant de commencer
+> **Attention :** effectuez toute la configuration sur table, avec l’antenne branchée et une alimentation stable, avant d’installer le Repeater en hauteur. Ne publiez jamais le mot de passe administrateur ni la clé privée.
 
-Préparez un ordinateur équipé d’un navigateur compatible Web Serial, de préférence Chrome ou Chromium, un câble USB de données, l’appareil LoRa, son antenne et une alimentation stable. Un câble USB de recharge uniquement ne fonctionnera pas.
+## 1. Ouvrir le panneau USB officiel
 
-Vérifiez le modèle exact de la carte dans le [Web Flasher officiel MeshCore](https://flasher.meshcore.io/). Une carte qui ressemble à votre modèle peut utiliser une autre puce ou une autre mémoire. Ne sélectionnez pas un modèle “proche”.
+1. Flashez d’abord le firmware **Repeater** avec le [Web Flasher officiel MeshCore](https://flasher.meshcore.io/).
+2. Branchez le Repeater au PC avec un câble USB de données.
+3. Laissez l’antenne connectée avant d’alimenter l’appareil.
+4. Ouvrez [config.meshcore.io](https://config.meshcore.io/) dans Chrome ou Chromium.
+5. Cliquez sur **Connect**.
+6. Sélectionnez le port série correspondant au Repeater.
+7. Attendez que le panneau affiche les informations du firmware et du rôle **repeater**.
 
-<img src="../assets/meshcore-flasher/01-choisir-le-materiel.webp" alt="Écran de sélection du matériel dans le Web Flasher MeshCore" loading="lazy" decoding="async">
+![Panneau officiel MeshCore de configuration USB d’un Repeater ou Room Server](../assets/meshcore-remote-admin/usb-setup-panel.png)
 
-*Exemple visuel avec une carte Heltec v4. Votre liste peut être différente : sélectionnez toujours le modèle imprimé sur votre appareil.*
+*Écran réel du panneau officiel [config.meshcore.io](https://config.meshcore.io/) avant la connexion USB. Le contenu détaillé apparaît après avoir cliqué sur **Connect** et sélectionné le port du Repeater.*
 
-Branchez l’antenne avant d’alimenter la radio. Retirez les autres appareils USB qui pourraient utiliser le même port série. Fermez les applications de terminal, PlatformIO, Arduino IDE ou tout autre programme qui pourrait bloquer le port.
+Si le port n’apparaît pas, essayez un autre câble USB de données, fermez le Web Flasher ou tout logiciel utilisant le port série, puis rechargez la page.
 
-## Sauvegarder avant de flasher
+## 2. Renseigner le nom et la position
 
-Si l’appareil fonctionne déjà, notez son rôle, son nom, sa version, sa fréquence, son profil radio, son scope, ses canaux et son emplacement. Exportez la configuration lorsque l’application le permet, mais ne publiez jamais cet export : il peut contenir des clés, des mots de passe ou des identifiants.
+Dans la section **Name & Location** du panneau :
 
-Un flash peut effacer la configuration précédente. Considérez toujours l’opération comme une remise à zéro potentielle.
+- **Name** : indiquez un nom court et public, par exemple `PINCON-REPEATER` ;
+- **Latitude** et **Longitude** : renseignez la position du site uniquement si elle peut être publiée ; utilisez une position générale pour un site privé ou sensible.
 
-# Partie 1 — Flasher un Companion
+Le nom est visible dans les annonces et peut apparaître dans les cartes MeshCore. N’utilisez pas le nom complet d’une personne, une adresse privée ou une information qui faciliterait l’accès à un site protégé.
 
-## Quand choisir Companion ?
+![Panneau USB MeshCore avec les sections Name & Location et Access](../assets/meshcore-remote-admin/config-name-access.jpg)
 
-Choisissez **Companion** pour votre premier appareil, pour un nœud porté avec vous ou pour un appareil relié à l’application MeshCore. Le Companion permet d’envoyer et de recevoir des messages, de découvrir des répéteurs et de tester la couverture. Il n’est pas un répéteur permanent.
+*Capture du panneau de configuration USB MeshCore montrant les champs **Name & Location**, **New Admin password** et **Guest password**. Source : [J-Rat Techworks — MeshCore Web Flasher: How to Flash and Set Up a Repeater](https://j-rat.com/meshcore-web-flasher-how-to-flash-and-set-up-a-repeater/). Les valeurs de la capture ne sont pas celles du projet.*
 
-## Étape 1 — Ouvrir le flasher
+## 3. Configurer l’accès administrateur
 
-1. Ouvrez le [Web Flasher MeshCore](https://flasher.meshcore.io/).
-2. Branchez l’appareil avec le câble USB de données.
-3. Autorisez le navigateur à accéder au port série.
-4. Sélectionnez le modèle exact de l’appareil.
-5. Choisissez le firmware **Companion**.
-6. Choisissez BLE si le téléphone doit se connecter en Bluetooth, ou USB Serial si l’appareil sera relié par câble à un ordinateur ou à un client compatible.
+Dans la section **Access** :
 
-<img src="../assets/meshcore-flasher/02-choisir-le-role.webp" alt="Écran de choix du rôle dans le Web Flasher MeshCore" loading="lazy" decoding="async">
+1. Repérez le champ **New Admin password**.
+2. Saisissez un mot de passe long, unique à ce Repeater.
+3. Conservez-le dans un gestionnaire de mots de passe ou dans le dossier privé de maintenance.
+4. Ne le publiez pas dans le wiki, GitHub, Discord, une issue ou une capture d’écran.
+5. Laissez **Guest password** vide si vous n’avez pas besoin de l’accès invité, ou configurez-le uniquement selon la politique du projet.
 
-*Pour un nœud personnel, choisissez « Companion Bluetooth » ou « Companion USB ». Le bouton « Repeater » est réservé au relais permanent.*
+Le mot de passe administrateur sert ensuite à ouvrir la gestion distante depuis l’application MeshCore. La FAQ officielle rappelle que le mot de passe administrateur par défaut est `password` : il doit être remplacé avant la pose du Repeater.
 
-Ne débranchez pas l’appareil pendant l’effacement ou l’écriture du firmware. Si le navigateur affiche un journal, conservez-le uniquement après avoir retiré les clés, adresses privées et informations sensibles.
+La capture ci-dessous montre l’emplacement des champs d’accès. Elle ne doit pas être copiée avec un vrai mot de passe :
 
-## Étape 2 — Premier démarrage
+![Champs d’accès du panneau officiel de configuration MeshCore](../assets/meshcore-remote-admin/config-access-radio.jpg)
 
-Après le flash, redémarrez l’appareil si le flasher le demande. Ouvrez l’application MeshCore ou le client Web officiel [app.meshcore.nz](https://app.meshcore.nz/), puis connectez le Companion par BLE ou USB selon le firmware choisi.
+*Le panneau permet aussi de régler les paramètres radio et les annonces. Source : [J-Rat Techworks — MeshCore Web Flasher: How to Flash and Set Up a Repeater](https://j-rat.com/meshcore-web-flasher-how-to-flash-and-set-up-a-repeater/). La capture utilise un autre pays et ne constitue pas le profil radio normand.*
 
-<img src="../assets/meshcore-flasher/03-companion-version-flash.webp" alt="Écran de flash du Companion Bluetooth MeshCore" loading="lazy" decoding="async">
+## 4. Choisir le preset radio dans le panneau
 
-*Vérifiez la version affichée, laissez « Erase device » activé uniquement si vous acceptez l’effacement, puis cliquez sur « Flash! ».*
+Dans **Radio settings**, choisissez le **Preset** correspondant à votre pays ou à votre réseau. Le panneau affiche les champs liés au preset, notamment :
 
-Donnez au nœud un nom court qui ne révèle pas votre nom complet, votre adresse ou votre position. Vérifiez que l’antenne est bien connectée et que l’appareil ne chauffe pas anormalement.
+- **Frequency (MHz)** ;
+- **Bandwidth (kHz)** ;
+- **Spreading factor** ;
+- **Coding rate** ;
+- **TX Power (dBm)** ;
+- **Duty cycle (%)** lorsque le champ est disponible.
 
-## Étape 3 — Réglage radio normand
-
-Pour rejoindre le réseau MeshCore du Projet d’Interconnexion Normand, utilisez le profil annoncé par les mainteneurs :
-
-```text
-Fréquence : 869.618 MHz
-Bande passante : 62.5 kHz
-Spreading Factor : 8
-Coding Rate : 8
-```
-
-Dans les interfaces qui utilisent une commande radio :
+Pour la France, utilisez le preset MeshCore adapté à la région et à la réglementation. Pour le réseau du Projet d’Interconnexion Normand, le profil documenté dans ce wiki est :
 
 ```text
-set radio 869.618,62.5,8,8
+869.618 MHz
+62.5 kHz
+SF8
+CR8
 ```
 
-La fréquence et les paramètres radio doivent correspondre au réseau que vous voulez rejoindre. Ne mélangez pas ce profil MeshCore avec l’ancienne configuration Meshtastic `869.525 MHz / LongFast`.
+Ne sélectionnez pas le preset australien visible sur certaines captures d’écran et ne recopiez pas ses valeurs. La capture sert uniquement à montrer où se trouvent les champs dans le panneau. Les paramètres doivent être identiques sur les appareils qui doivent communiquer ensemble.
 
-## Étape 4 — Réglage du scope
+La FAQ officielle indique également d’utiliser le preset radio du Web Flasher ou du client MeshCore pour la région concernée. En cas de doute sur la légalité d’une puissance ou d’une fréquence, arrêtez la configuration et demandez conseil.
 
-Pour un Companion normand, le scope par défaut du projet est `fr`. Activez les chemins sur deux octets dans les réglages de l’application lorsque votre version et le réseau sont compatibles avec ce choix.
+## 5. Régler les annonces et enregistrer
 
-Choisissez ensuite le scope du canal selon l’usage : `fr` pour `#fr`,`fr-nor`pour le canal régional `#fr-nor`, à l'échelle d'un département `fr-14`,`fr-50 `, `fr-61`, `fr-27`, `fr-76` pour les canaux departementaux `#fr-14`... 
+Dans la section **Advertising**, vérifiez les paramètres proposés par le panneau :
 
-## Étape 5 — Test du Companion
+- **Advert interval (minutes)** ;
+- **Flood advert interval (hours)** ;
+- **Flood max**.
 
-Faites un premier test à quelques mètres d’un autre appareil MeshCore connu. Envoyez un message court et non sensible. Vérifiez que le nœud est visible, que le message est reçu et que le chemin est cohérent.
+Pour un Repeater normand, utilisez les valeurs validées par le projet et ne changez pas un intervalle uniquement pour faire apparaître plus souvent le nœud sur une carte. Les annonces consomment du temps d’antenne et de l’énergie.
 
-Puis testez dans un second emplacement. Notez le modèle, le firmware, le profil radio, le scope, l’antenne et le résultat. Pour contribuer à la couverture, consultez le [guide de test radio](../terrain/01-test-radio.html) et les [cartes officielles des nœuds et de la couverture](../04-carte-interactive.html).
+Relisez toutes les sections avant d’enregistrer :
 
-# Partie 2 — Flasher un Repeater
+- rôle : **repeater** ;
+- nom public ;
+- position ou absence de position ;
+- mot de passe administrateur ;
+- preset radio et puissance ;
+- annonces ;
+- régions ou autres réglages proposés par la version du panneau.
 
-## Quand choisir Repeater ?
+Utilisez ensuite le bouton d’enregistrement ou d’application affiché par le panneau. Attendez la confirmation avant de débrancher le câble USB. Si le panneau demande un redémarrage, laissez le Repeater terminer son redémarrage, puis reconnectez-le et vérifiez que les valeurs sont toujours présentes.
 
-Choisissez **Repeater** uniquement si vous voulez installer un relais permanent. Il faut un emplacement autorisé, une antenne adaptée, une alimentation fiable, un boîtier approprié et une personne qui pourra intervenir physiquement.
+## 6. Tester l’administration distante par RF
 
-Un Repeater n’est pas un Companion plus puissant. Il a un rôle différent et doit être configuré, testé et maintenu comme une petite infrastructure.
+Après l’enregistrement :
 
-## Étape 1 — Préparer le site et le matériel
+1. Laissez le Repeater connecté quelques instants pour vérifier qu’il redémarre correctement.
+2. Débranchez puis réalimentez-le avec l’antenne connectée.
+3. Utilisez un **Companion BLE** relié à l’application MeshCore, ou un **T-Deck** MeshCore compatible avec l’administration distante.
+4. Attendez que l’annonce du Repeater apparaisse dans la liste des contacts ou des nœuds.
+5. Ouvrez la fiche du Repeater.
+6. Choisissez la fonction de gestion du Repeater.
+7. Saisissez le mot de passe défini dans **New Admin password**.
+8. Consultez **Status** ou **Telemetry** pour vérifier que le Repeater répond.
 
-Avant le flash, vérifiez l’autorisation du propriétaire du site, la hauteur, la sécurité électrique, la protection contre l’eau, le vent, la foudre, la chaleur et le vol. Préparez une solution de récupération USB ou un accès physique.
+L’administration distante passe alors par le réseau radio MeshCore. Elle ne nécessite pas de CLI pour la configuration initiale. La disponibilité du délai d’attente et certaines fonctions avancées peuvent dépendre du client utilisé et de son déverrouillage, comme l’explique la FAQ officielle MeshCore.
 
-Utilisez un appareil dédié. Ne transformez pas votre seul Companion en Repeater sans prévoir un autre appareil pour communiquer avec le réseau pendant la maintenance.
+## 7. Ce qu’il ne faut pas faire
 
-## Étape 2 — Flasher le firmware Repeater
+- Ne débranchez pas le Repeater pendant l’écriture des réglages.
+- Ne laissez pas le mot de passe `password` sur un appareil installé.
+- Ne saisissez pas un mot de passe réel dans une capture ou un tutoriel public.
+- Ne recopiez pas la fréquence d’une capture provenant d’un autre pays.
+- Ne modifiez pas la fréquence à distance pour corriger une erreur : conservez un accès USB.
+- N’utilisez pas **Factory reset** sauf si vous acceptez l’effacement et disposez d’un plan de récupération.
+- Ne partagez jamais la clé privée affichée ou copiée par un outil de configuration.
 
-1. Ouvrez le [Web Flasher officiel MeshCore](https://flasher.meshcore.io/).
-2. Branchez le Repeater par USB avec un câble de données.
-3. Sélectionnez le modèle exact.
-4. Choisissez le firmware **Repeater**.
-5. Lancez l’effacement et l’installation.
-6. Attendez la fin complète du flash et ne débranchez pas l’appareil pendant l’opération.
-7. Redémarrez lorsque le flasher le demande.
-
-<img src="../assets/meshcore-flasher/04-repeater-version-flash.webp" alt="Écran de flash du Repeater MeshCore" loading="lazy" decoding="async">
-
-*L’écran Repeater affiche le rôle, la version et le bouton « Flash! ». La configuration du relais se fait ensuite via la console ou le configurateur.*
-
-Pour la configuration par console USB, le [configurateur MeshCore](https://config.meshcore.io/) et la fonction console du flasher peuvent être utilisés selon le matériel et la version installée.
-
-<img src="../assets/meshcore-flasher/05-configurateur-usb.webp" alt="Écran de connexion du configurateur USB MeshCore" loading="lazy" decoding="async">
-
-*Cliquez sur « Connect », sélectionnez le port série du répéteur, puis utilisez la console pour appliquer les commandes de configuration. Ne débranchez pas le répéteur pendant l’écriture.*
-
-Pour le matériel solaire Seeed, consultez aussi la page dédiée au [SenseCAP Solar Node P1-Pro](./06-sensecap-p1-pro.html). Dans ce wiki, nous partons du principe que le P1-Pro n’est pas pré-flashé ou que son firmware doit être vérifié : suivez donc la procédure complète de flash Repeater avant la configuration.
-
-## Étape 3 — Appliquer la configuration normande {#configuration-normande}
-
-Les cinq profils reprennent exactement les commandes et leur ordre fournis. Sélectionnez le département du Repeater pour afficher le bloc à saisir dans la console CLI du flasher.
-
-{% include repeater-map.html %}
-
-Un répéteur ne doit déclarer des départements voisins que s’il reçoit réellement des nœuds ou des répéteurs de ces zones. Ajouter un scope ne crée pas une couverture radio.
-
-La version détaillée et les explications de chaque commande sont dans [Profils MeshCore France / Normandie](./03-profils-france-normandie.html) et [Régions et scopes](./04-regions-et-scopes.html).
-
-## Étape 4 — Nom, position et accès
-
-Définissez un nom de répéteur qui indique sa zone générale sans publier une adresse privée. Si la position est nécessaire à la cartographie, utilisez une position publique approximative et vérifiez qu’elle ne met pas le site en danger.
-
-Changez les mots de passe par défaut lorsque la version et le rôle les utilisent. Ne partagez jamais un mot de passe d’administration dans une issue GitHub, un canal public ou une capture d’écran.
-
-## Étape 5 — Test avant installation
-
-Testez le Repeater sur table avec un Companion. Vérifiez la radio, les annonces, les paquets reçus, les statistiques, la température et l’alimentation. Testez ensuite depuis plusieurs directions autour du futur site.
-
-Après installation, comparez la couverture réelle avec la simulation. Un répéteur doit être placé haut, dégagé, accessible et suffisamment éloigné des sources de bruit radio. La hauteur et l’antenne comptent souvent davantage qu’une puissance supplémentaire.
-
-## Étape 6 — Maintenance
-
-Notez le modèle, la version, le rôle, le profil radio, les scopes, l’antenne, l’alimentation, le propriétaire du site et le responsable de maintenance. Gardez une sauvegarde hors ligne et un plan de récupération.
-
-Surveillez périodiquement les statistiques radio, les paquets, l’autonomie et les redémarrages. Annoncez les changements de fréquence, de scope ou de firmware avant de les appliquer.
-
-## Dépannage du flash
-
-- **Le port n’apparaît pas :** essayez un autre câble USB de données, un autre port et fermez les logiciels qui utilisent le port série.
-- **Le flash échoue immédiatement :** vérifiez le modèle exact, le navigateur et le mode USB de la carte.
-- **L’appareil ne répond plus :** débranchez, attendez quelques secondes, rebranchez avec l’antenne installée et relancez le flasher officiel.
-- **Le nœud est visible mais aucun message ne passe :** vérifiez région, fréquence, bande passante, SF, CR, scope et canal.
-- **Le Repeater est visible mais ne relaie pas :** vérifiez son rôle, son alimentation, ses annonces, ses statistiques et la configuration des régions.
-
-Si vous êtes bloqué, demandez de l’aide sur le [serveur Discord du Projet d’Interconnexion Normand](https://discord.gg/HnAfYUSU82) ou par e-mail à [projet.interconnection.normand@gmail.com](mailto:projet.interconnection.normand@gmail.com). Ne publiez pas de clé privée, mot de passe, QR code, adresse exacte ou export complet de configuration.
-
-
-# Partie 3 — Administrer le Repeater à distance par RF/LoRa
-
-Cette administration distante suit le fonctionnement documenté par MeshCore. Elle ne se fait pas depuis une page web inventée ni depuis une connexion Internet directe au Repeater : elle passe par le réseau radio MeshCore, depuis l’un des clients compatibles suivants :
-
-- un **T-Deck exécutant le firmware MeshCore**, avec les fonctions d’administration distante déverrouillées ;
-- un **Companion BLE** relié à un smartphone ou une tablette utilisant l’application MeshCore, avec la fonction de gestion distante activée.
-
-La [FAQ officielle MeshCore](https://docs.meshcore.io/faq/) précise que cette fonction est optionnelle et que l’application mobile peut demander un déverrouillage du minuteur d’attente pour la gestion distante RF. Le déverrouillage concerne la fonction avancée de gestion ; il ne faut pas le confondre avec le flash du firmware, qui reste gratuit via le [Web Flasher officiel](https://flasher.meshcore.io/).
-
-> **À retenir :** l’administration distante par RF ne remplace pas un accès USB de récupération. Avant de monter le Repeater, testez toute la procédure sur table, conservez un câble USB et notez la version du firmware ainsi que la configuration radio.
-
-## 1. Préparer le Repeater par USB avant son installation
-
-La FAQ officielle demande de conserver le Repeater connecté en USB après le flash et de régler sa fréquence avec la console du Web Flasher, afin que le client puisse ensuite l’administrer par RF :
-
-```text
-set freq {frequency}
-```
-
-Pour la France, utilisez la fréquence correspondant au preset officiel MeshCore sélectionné dans le flasher et à la configuration validée par votre réseau local. Dans le cadre du Projet d’Interconnexion Normand, le profil documenté dans ce wiki est `869.618 MHz`, mais ne remplacez pas le preset du flasher par une valeur différente sans vérifier la réglementation et l’accord du réseau.
-
-Vérifiez ensuite la configuration depuis la console :
-
-```text
-get freq
-get radio
-ver
-```
-
-La commande `set freq` est explicitement indiquée comme **réservée à la liaison série** dans la référence CLI officielle. Il ne faut donc pas compter sur l’administration distante pour récupérer une mauvaise fréquence.
-
-## 2. Ouvrir la gestion du Repeater dans l’application
-
-1. Flashez le firmware **Repeater** avec le [Web Flasher officiel MeshCore](https://flasher.meshcore.io/).
-2. Réglez la fréquence par USB avec `set freq {frequency}`.
-3. Installez l’antenne et placez le Repeater dans une zone où il peut être entendu.
-4. Ouvrez l’application MeshCore avec votre Companion BLE connecté.
-5. Attendez que l’annonce du Repeater apparaisse dans la liste des contacts/nœuds.
-6. Ouvrez la fiche du Repeater et choisissez la fonction de gestion ou d’administration distante.
-7. Authentifiez-vous avec le mot de passe d’administration du Repeater.
-
-![Menu officiel de gestion d’un Repeater MeshCore](../assets/meshcore-remote-admin/repeater-management.jpg)
-
-*Capture de l’application MeshCore montrant le menu « Repeater Management ». Source de la capture : [NoDak Mesh — MeshCore App Guide](https://nodakmesh.org/meshcore-app-guide/). L’interface et les libellés peuvent évoluer avec les versions de l’application.*
-
-Le menu officiel de gestion donne accès à plusieurs fonctions. Selon le firmware et le client utilisé, vous pourrez notamment trouver **Status**, **Telemetry**, **CLI**, **Settings**, ainsi que les réglages d’accès et de régions.
-
-## 3. Régler le mot de passe et les autorisations
-
-Le mot de passe administrateur doit être défini avant la pose, depuis l’USB ou depuis l’outil de gestion lorsqu’une première connexion est déjà possible. La commande officielle est :
-
-```text
-password <nouveau-mot-de-passe>
-```
-
-La référence CLI MeshCore indique que la valeur par défaut est `password`. Ne laissez jamais cette valeur sur un Repeater installé. Utilisez un mot de passe long et unique, conservé hors du wiki, des issues GitHub et des captures.
-
-Le menu **Admin Password** sert à définir le mot de passe de gestion distante. Le menu **Access Control** permet de gérer les utilisateurs autorisés lorsque cette fonction est proposée par la version du firmware et du client.
-
-![Réglages officiels d’administration d’un Repeater MeshCore](../assets/meshcore-remote-admin/admin-settings.png)
-
-*Capture de l’application MeshCore montrant « Access Control », « Admin Password », « Guest Password » et « Manage Regions ». Source : [NoDak Mesh — MeshCore App Guide](https://nodakmesh.org/meshcore-app-guide/). Les valeurs et les comptes visibles sur cette capture ne sont pas ceux du Projet d’Interconnexion Normand.*
-
-## 4. Lire l’état du Repeater
-
-Après la connexion administrateur, commencez par consulter **Status** ou **Telemetry**. Vérifiez notamment :
-
-- la batterie et la tension lorsqu’elles sont exposées par le matériel ;
-- la date de dernière connexion et le temps de fonctionnement ;
-- le RSSI, le SNR et le niveau de bruit ;
-- les compteurs de paquets ;
-- la température ou les informations de télémétrie disponibles.
-
-![État d’un Repeater MeshCore après connexion administrateur](../assets/meshcore-remote-admin/admin-status.png)
-
-*Capture de l’application MeshCore montrant la bannière « You are logged in as an Admin » et les informations d’état. Source : [NoDak Mesh — MeshCore App Guide](https://nodakmesh.org/meshcore-app-guide/). Les chiffres affichés sont ceux de l’exemple de la source, pas des mesures du réseau normand.*
-
-## 5. Utiliser l’onglet CLI officiel
-
-L’onglet **CLI** permet d’envoyer les commandes prises en charge par le firmware du Repeater. Commencez par des commandes de lecture :
-
-```text
-ver
-board
-get radio
-get name
-neighbors
-```
-
-![Ligne de commande MeshCore utilisée pour lire la version et la radio](../assets/meshcore-remote-admin/command-line.png)
-
-*Exemple de console MeshCore montrant `ver`, `board`, `get radio` et `get name`. Source : [NoDak Mesh — MeshCore Companion CLI Guide](https://nodakmesh.org/meshcore-companion-cli-guide/). Les valeurs radio affichées dans cette capture ne sont pas celles du profil normand.*
-
-La [référence CLI officielle MeshCore](https://docs.meshcore.io/cli_commands) distingue les commandes envoyables à distance et celles qui restent réservées à l’USB. Les commandes de lecture et de configuration ne sont pas toutes disponibles sur tous les matériels ou toutes les versions : vérifiez toujours le firmware installé.
-
-## 6. Commandes officielles utiles à distance
-
-La référence MeshCore documente notamment les commandes suivantes pour les Repeaters :
-
-```text
-advert
-advert.zerohop
-clock
-clkreboot
-reboot
-neighbors
-neighbor.remove <pubkey_prefix>
-get radio
-set radio <freq>,<bw>,<sf>,<cr>
-get tx
-set tx <dbm>
-get name
-set name <name>
-set advert.interval <minutes>
-set flood.advert.interval <hours>
-region get *
-region list allowed
-region list denied
-start ota
-```
-
-Envoyez une seule commande à la fois et relisez le résultat. La commande `reboot` ne renvoie normalement aucune réponse finale ; attendez que le Repeater redémarre et annonce de nouveau sa présence.
-
-Pour l’organisation normande, ne modifiez les régions et les scopes que si vous savez exactement quelle zone le Repeater entend et doit desservir. Une région ajoutée ne crée pas de couverture radio.
-
-## 7. Commandes réservées à l’USB ou à éviter à distance
-
-La documentation officielle indique notamment :
-
-- `set freq <frequency>` : **USB uniquement** ;
-- `erase` : **USB uniquement** et effacement destructif ;
-- `get prv.key` : **USB uniquement**, ne jamais publier la clé privée ;
-- `stats-core`, `stats-radio`, `stats-packets` et `log` : informations indiquées comme série uniquement dans la CLI officielle.
-
-Même lorsqu’une commande est techniquement envoyable à distance, ne changez pas `set radio` sans plan de récupération. Une fréquence, une bande passante, un spreading factor ou un coding rate incorrect peut rendre le Repeater inaudible. Le changement de fréquence initial doit être fait en USB, comme l’indique la FAQ MeshCore.
-
-## 8. Mise à jour OTA : ne pas la confondre avec la gestion distante
-
-La CLI officielle expose la commande :
-
-```text
-start ota
-```
-
-Cette commande lance une procédure OTA compatible avec le matériel et le mécanisme de mise à jour utilisé. Elle ne signifie pas que tous les appareils peuvent être flashés à distance de la même manière. Pour les appareils et bootloaders compatibles GDFU, consultez le [guide officiel MeshCore sur GDFU](https://blog.meshcore.io/2026/12/09/gdfu-intro) et testez la procédure sur table avant toute installation en hauteur.
-
-Une mise à jour à distance doit toujours prévoir : firmware adapté au modèle exact, alimentation stable, chemin radio fiable, possibilité de retour USB et vérification de la version après redémarrage.
+La CLI MeshCore reste une méthode avancée documentée séparément, mais elle n’est pas nécessaire pour suivre cette procédure avec le panneau USB officiel.
 
 ## Sources officielles MeshCore
 
-- [FAQ MeshCore](https://docs.meshcore.io/faq/) — types de firmware, appareils compatibles, administration distante et préparation USB ;
-- [Référence officielle des commandes CLI](https://docs.meshcore.io/cli_commands) — commandes, paramètres et restrictions série ;
-- [Web Flasher MeshCore](https://flasher.meshcore.io/) — flash et configuration initiale ;
-- [Site officiel MeshCore](https://meshcore.io/) — application et ressources principales ;
-- [Guide officiel GDFU](https://blog.meshcore.io/2026/12/09/gdfu-intro) — mise à jour radio dédiée pour le matériel compatible.
+- [Panneau officiel Repeater / Room Server USB setup](https://config.meshcore.io/) — configuration par USB ;
+- [FAQ officielle MeshCore — administration des serveurs](https://docs.meshcore.io/faq/) — panneau USB, administration distante RF et mots de passe ;
+- [Web Flasher officiel MeshCore](https://flasher.meshcore.io/) — flash du firmware ;
+- [Référence officielle CLI MeshCore](https://docs.meshcore.io/cli_commands) — référence complémentaire pour les utilisateurs avancés.
 
-Pour une question concernant la configuration normande, demandez conseil sur le [serveur Discord du Projet d’Interconnexion Normand](https://discord.gg/HnAfYUSU82) ou par e-mail à [projet.interconnection.normand@gmail.com](mailto:projet.interconnection.normand@gmail.com). Ne partagez jamais de clé privée, mot de passe, QR code, adresse exacte du site ou export complet de configuration.
+Pour toute question sur le profil normand, contactez le [serveur Discord du Projet d’Interconnexion Normand](https://discord.gg/HnAfYUSU82) ou [projet.interconnection.normand@gmail.com](mailto:projet.interconnection.normand@gmail.com). Ne partagez jamais de clé privée, mot de passe, QR code, adresse exacte du site ou export complet de configuration.
