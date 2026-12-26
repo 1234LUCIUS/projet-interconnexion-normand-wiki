@@ -172,183 +172,160 @@ Surveillez périodiquement les statistiques radio, les paquets, l’autonomie et
 Si vous êtes bloqué, demandez de l’aide sur le [serveur Discord du Projet d’Interconnexion Normand](https://discord.gg/HnAfYUSU82) ou par e-mail à [projet.interconnection.normand@gmail.com](mailto:projet.interconnection.normand@gmail.com). Ne publiez pas de clé privée, mot de passe, QR code, adresse exacte ou export complet de configuration.
 
 
-# Partie 3 — Administrer le Repeater à distance par LoRa
+# Partie 3 — Administrer le Repeater à distance par RF/LoRa
 
-Une fois le Repeater installé en hauteur, il n’est généralement plus possible de lui brancher un câble USB. MeshCore permet alors de se connecter au Repeater depuis l’application MeshCore, par le réseau radio LoRa. La commande envoyée peut traverser d’autres Repeaters lorsqu’un chemin est connu ou être diffusée par inondation lorsque le chemin direct n’est pas encore connu.
+Cette administration distante suit le fonctionnement documenté par MeshCore. Elle ne se fait pas depuis une page web inventée ni depuis une connexion Internet directe au Repeater : elle passe par le réseau radio MeshCore, depuis l’un des clients compatibles suivants :
 
-> **Important — accès à préparer avant la pose :** l’administration distante ne remplace pas un accès physique de secours. Conservez un câble USB, un ordinateur compatible et une personne capable d’intervenir sur le site. Une mauvaise modification radio peut rendre le Repeater invisible et imposer un retour sur place.
+- un **T-Deck exécutant le firmware MeshCore**, avec les fonctions d’administration distante déverrouillées ;
+- un **Companion BLE** relié à un smartphone ou une tablette utilisant l’application MeshCore, avec la fonction de gestion distante activée.
 
-## Ce qu’il faut préparer en USB avant de monter le Repeater
+La [FAQ officielle MeshCore](https://docs.meshcore.io/faq/) précise que cette fonction est optionnelle et que l’application mobile peut demander un déverrouillage du minuteur d’attente pour la gestion distante RF. Le déverrouillage concerne la fonction avancée de gestion ; il ne faut pas le confondre avec le flash du firmware, qui reste gratuit via le [Web Flasher officiel](https://flasher.meshcore.io/).
 
-Effectuez cette étape lorsque le Repeater est encore sur la table, avec l’antenne branchée et votre Companion à proximité.
+> **À retenir :** l’administration distante par RF ne remplace pas un accès USB de récupération. Avant de monter le Repeater, testez toute la procédure sur table, conservez un câble USB et notez la version du firmware ainsi que la configuration radio.
 
-### 1. Vérifier la version et le profil radio
+## 1. Préparer le Repeater par USB avant son installation
 
-Dans la console USB du flasher ou du configurateur, vérifiez d’abord le firmware et les paramètres radio :
+La FAQ officielle demande de conserver le Repeater connecté en USB après le flash et de régler sa fréquence avec la console du Web Flasher, afin que le client puisse ensuite l’administrer par RF :
+
+```text
+set freq {frequency}
+```
+
+Pour la France, utilisez la fréquence correspondant au preset officiel MeshCore sélectionné dans le flasher et à la configuration validée par votre réseau local. Dans le cadre du Projet d’Interconnexion Normand, le profil documenté dans ce wiki est `869.618 MHz`, mais ne remplacez pas le preset du flasher par une valeur différente sans vérifier la réglementation et l’accord du réseau.
+
+Vérifiez ensuite la configuration depuis la console :
+
+```text
+get freq
+get radio
+ver
+```
+
+La commande `set freq` est explicitement indiquée comme **réservée à la liaison série** dans la référence CLI officielle. Il ne faut donc pas compter sur l’administration distante pour récupérer une mauvaise fréquence.
+
+## 2. Ouvrir la gestion du Repeater dans l’application
+
+1. Flashez le firmware **Repeater** avec le [Web Flasher officiel MeshCore](https://flasher.meshcore.io/).
+2. Réglez la fréquence par USB avec `set freq {frequency}`.
+3. Installez l’antenne et placez le Repeater dans une zone où il peut être entendu.
+4. Ouvrez l’application MeshCore avec votre Companion BLE connecté.
+5. Attendez que l’annonce du Repeater apparaisse dans la liste des contacts/nœuds.
+6. Ouvrez la fiche du Repeater et choisissez la fonction de gestion ou d’administration distante.
+7. Authentifiez-vous avec le mot de passe d’administration du Repeater.
+
+![Menu officiel de gestion d’un Repeater MeshCore](../assets/meshcore-remote-admin/repeater-management.jpg)
+
+*Capture de l’application MeshCore montrant le menu « Repeater Management ». Source de la capture : [NoDak Mesh — MeshCore App Guide](https://nodakmesh.org/meshcore-app-guide/). L’interface et les libellés peuvent évoluer avec les versions de l’application.*
+
+Le menu officiel de gestion donne accès à plusieurs fonctions. Selon le firmware et le client utilisé, vous pourrez notamment trouver **Status**, **Telemetry**, **CLI**, **Settings**, ainsi que les réglages d’accès et de régions.
+
+## 3. Régler le mot de passe et les autorisations
+
+Le mot de passe administrateur doit être défini avant la pose, depuis l’USB ou depuis l’outil de gestion lorsqu’une première connexion est déjà possible. La commande officielle est :
+
+```text
+password <nouveau-mot-de-passe>
+```
+
+La référence CLI MeshCore indique que la valeur par défaut est `password`. Ne laissez jamais cette valeur sur un Repeater installé. Utilisez un mot de passe long et unique, conservé hors du wiki, des issues GitHub et des captures.
+
+Le menu **Admin Password** sert à définir le mot de passe de gestion distante. Le menu **Access Control** permet de gérer les utilisateurs autorisés lorsque cette fonction est proposée par la version du firmware et du client.
+
+![Réglages officiels d’administration d’un Repeater MeshCore](../assets/meshcore-remote-admin/admin-settings.png)
+
+*Capture de l’application MeshCore montrant « Access Control », « Admin Password », « Guest Password » et « Manage Regions ». Source : [NoDak Mesh — MeshCore App Guide](https://nodakmesh.org/meshcore-app-guide/). Les valeurs et les comptes visibles sur cette capture ne sont pas ceux du Projet d’Interconnexion Normand.*
+
+## 4. Lire l’état du Repeater
+
+Après la connexion administrateur, commencez par consulter **Status** ou **Telemetry**. Vérifiez notamment :
+
+- la batterie et la tension lorsqu’elles sont exposées par le matériel ;
+- la date de dernière connexion et le temps de fonctionnement ;
+- le RSSI, le SNR et le niveau de bruit ;
+- les compteurs de paquets ;
+- la température ou les informations de télémétrie disponibles.
+
+![État d’un Repeater MeshCore après connexion administrateur](../assets/meshcore-remote-admin/admin-status.png)
+
+*Capture de l’application MeshCore montrant la bannière « You are logged in as an Admin » et les informations d’état. Source : [NoDak Mesh — MeshCore App Guide](https://nodakmesh.org/meshcore-app-guide/). Les chiffres affichés sont ceux de l’exemple de la source, pas des mesures du réseau normand.*
+
+## 5. Utiliser l’onglet CLI officiel
+
+L’onglet **CLI** permet d’envoyer les commandes prises en charge par le firmware du Repeater. Commencez par des commandes de lecture :
 
 ```text
 ver
+board
 get radio
 get name
+neighbors
 ```
 
-Pour le profil communautaire normand utilisé dans ce wiki, la réponse radio attendue est :
+![Ligne de commande MeshCore utilisée pour lire la version et la radio](../assets/meshcore-remote-admin/command-line.png)
 
-```text
-869.618,62.5,8,8
-```
+*Exemple de console MeshCore montrant `ver`, `board`, `get radio` et `get name`. Source : [NoDak Mesh — MeshCore Companion CLI Guide](https://nodakmesh.org/meshcore-companion-cli-guide/). Les valeurs radio affichées dans cette capture ne sont pas celles du profil normand.*
 
-Si vous devez encore l’appliquer, faites-le par USB avant l’installation :
+La [référence CLI officielle MeshCore](https://docs.meshcore.io/cli_commands) distingue les commandes envoyables à distance et celles qui restent réservées à l’USB. Les commandes de lecture et de configuration ne sont pas toutes disponibles sur tous les matériels ou toutes les versions : vérifiez toujours le firmware installé.
 
-```text
-set radio 869.618,62.5,8,8
-```
+## 6. Commandes officielles utiles à distance
 
-Puis redémarrez et vérifiez à nouveau :
-
-```text
-reboot
-get radio
-```
-
-> Après `reboot`, il est normal de ne recevoir aucune réponse à la commande elle-même. Attendez la fin du redémarrage, puis reconnectez-vous au Repeater.
-
-### 2. Remplacer le mot de passe administrateur d’usine
-
-Le mot de passe d’usine ne doit jamais rester actif sur un Repeater installé. Depuis la console USB, utilisez un mot de passe long, unique à ce Repeater et conservé dans un gestionnaire de mots de passe :
-
-```text
-password MOT_DE_PASSE_LONG_ET_UNIQUE
-```
-
-N’utilisez pas cet exemple tel quel. Ne mettez jamais le vrai mot de passe dans le wiki, une capture d’écran, une issue GitHub ou Discord. Toute personne qui connaît le mot de passe administrateur peut tenter de se connecter au Repeater.
-
-### 3. Vérifier les annonces
-
-Depuis le Companion placé à proximité, vérifiez que le Repeater est visible après son annonce :
+La référence MeshCore documente notamment les commandes suivantes pour les Repeaters :
 
 ```text
 advert
-```
-
-Attendez quelques secondes, puis actualisez la liste des nœuds dans l’application MeshCore. Le Repeater doit apparaître avec son nom, sa version et une qualité de liaison suffisante.
-
-## Étape 1 — Sélectionner le Repeater dans l’application
-
-1. Ouvrez l’application MeshCore sur votre téléphone ou votre Companion.
-2. Vérifiez que le Companion est connecté en BLE ou en USB.
-3. Ouvrez la liste des **Nœuds et contacts**.
-4. Attendez l’annonce du Repeater ou actualisez la liste.
-5. Sélectionnez le Repeater concerné, par exemple `PINCON-REPEATER`.
-
-![Illustration de la sélection d’un Repeater MeshCore dans l’application](../assets/meshcore-remote-admin/01-selection-repeater.png)
-
-*Capture illustrative : les noms et les données affichés sont fictifs. L’interface peut varier selon la version de l’application MeshCore.*
-
-Si le Repeater n’apparaît pas : rapprochez temporairement le Companion, vérifiez que l’antenne est branchée, confirmez le profil radio et contrôlez que le Repeater émet bien ses annonces. Ne modifiez pas encore la fréquence à distance.
-
-## Étape 2 — Ouvrir la connexion administrateur
-
-Dans la fiche du Repeater, ouvrez l’onglet ou l’action **Administration**, **Admin login** ou **Se connecter comme administrateur** selon la version de l’application.
-
-Saisissez le mot de passe défini pendant la préparation USB. La connexion est envoyée par LoRa ; elle peut donc prendre plusieurs secondes ou davantage si plusieurs Repeaters sont nécessaires pour atteindre la cible.
-
-![Illustration de la connexion administrateur distante à un Repeater MeshCore](../assets/meshcore-remote-admin/02-connexion-administrateur.png)
-
-*Capture illustrative : le mot de passe est volontairement masqué et fictif. Ne capturez jamais votre véritable mot de passe.*
-
-Une fois connecté, vérifiez le nom du Repeater et sa version avant d’envoyer une commande. Si la liaison est instable, ne multipliez pas les tentatives : rapprochez-vous ou utilisez un autre chemin radio.
-
-## Étape 3 — Vérifier l’état sans modifier la configuration
-
-Commencez toujours par des commandes de lecture. Elles permettent de confirmer que vous administrez le bon appareil :
-
-```text
-ver
-get name
-get radio
+advert.zerohop
 clock
+clkreboot
+reboot
 neighbors
-```
-
-Selon le firmware et le rôle, certaines informations détaillées sont réservées à la console USB. Un résultat vide ou une absence de réponse ne signifie pas nécessairement que le Repeater est arrêté : une commande peut être en cours, le paquet peut avoir expiré ou le nœud peut redémarrer.
-
-![Illustration de la console de commandes MeshCore à distance](../assets/meshcore-remote-admin/03-console-commandes.png)
-
-*Capture illustrative : les réponses sont représentatives et la présentation exacte dépend de la version de l’application.*
-
-## Étape 4 — Commandes adaptées à l’administration distante
-
-Les commandes suivantes sont généralement adaptées à une maintenance à distance, à condition de connaître leur effet et de garder une solution de récupération :
-
-| Objectif | Commande | Remarque |
-| --- | --- | --- |
-| Vérifier le firmware | `ver` | Lecture seule. |
-| Vérifier le profil radio | `get radio` | Lecture seule ; confirmez les quatre paramètres. |
-| Vérifier le nom | `get name` | Lecture seule. |
-| Changer le nom public | `set name NOM_DU_REPEATER` | Évitez une adresse privée ou un nom trop long. |
-| Envoyer une annonce immédiate | `advert` | Utile après une maintenance. |
-| Lire l’heure | `clock` | Contrôle simple de l’état du nœud. |
-| Synchroniser puis redémarrer | `clkreboot` | À utiliser seulement si le redémarrage est acceptable. |
-| Redémarrer | `reboot` | Aucune réponse finale n’est normale. Attendez ensuite une nouvelle annonce. |
-| Lire les voisins | `neighbors` | Liste des Repeaters récemment entendus. |
-| Lire le nom avant modification | `get name` | À faire avant `set name`. |
-| Lire la puissance configurée | `get tx` | La valeur autorisée dépend du matériel et de la réglementation. |
-| Régler la puissance | `set tx VALEUR_DBM` | Vérifiez la conformité française et le matériel avant application. |
-
-Pour les paramètres du projet normand, une maintenance peut par exemple vérifier les valeurs suivantes sans les modifier :
-
-```text
+neighbor.remove <pubkey_prefix>
 get radio
+set radio <freq>,<bw>,<sf>,<cr>
+get tx
+set tx <dbm>
 get name
-neighbors
+set name <name>
+set advert.interval <minutes>
+set flood.advert.interval <hours>
+region get *
+region list allowed
+region list denied
+start ota
 ```
 
-Les commandes de région et de configuration peuvent également être envoyées à distance lorsqu’elles sont prises en charge par votre version, mais faites une seule modification à la fois et vérifiez ensuite avec une commande de lecture. Ne changez pas simultanément la radio, les régions, les annonces et le mot de passe.
+Envoyez une seule commande à la fois et relisez le résultat. La commande `reboot` ne renvoie normalement aucune réponse finale ; attendez que le Repeater redémarre et annonce de nouveau sa présence.
 
-## Étape 5 — Modifier une valeur de manière contrôlée
+Pour l’organisation normande, ne modifiez les régions et les scopes que si vous savez exactement quelle zone le Repeater entend et doit desservir. Une région ajoutée ne crée pas de couverture radio.
 
-Pour toute modification à distance :
+## 7. Commandes réservées à l’USB ou à éviter à distance
 
-1. Notez la valeur actuelle avec une commande `get`.
-2. Vérifiez que vous êtes connecté au bon Repeater.
-3. Envoyez une seule commande.
-4. Attendez la réponse ou la nouvelle annonce.
-5. Relisez la valeur avec `get`.
-6. Notez la date, la commande, l’auteur de la maintenance et le résultat dans le journal du projet.
+La documentation officielle indique notamment :
 
-Exemple sans changement de fréquence :
+- `set freq <frequency>` : **USB uniquement** ;
+- `erase` : **USB uniquement** et effacement destructif ;
+- `get prv.key` : **USB uniquement**, ne jamais publier la clé privée ;
+- `stats-core`, `stats-radio`, `stats-packets` et `log` : informations indiquées comme série uniquement dans la CLI officielle.
+
+Même lorsqu’une commande est techniquement envoyable à distance, ne changez pas `set radio` sans plan de récupération. Une fréquence, une bande passante, un spreading factor ou un coding rate incorrect peut rendre le Repeater inaudible. Le changement de fréquence initial doit être fait en USB, comme l’indique la FAQ MeshCore.
+
+## 8. Mise à jour OTA : ne pas la confondre avec la gestion distante
+
+La CLI officielle expose la commande :
 
 ```text
-get name
-set name PINCON-REPEATER
-get name
-advert
+start ota
 ```
 
-Si la commande est suivie d’un redémarrage, attendez que le Repeater annonce de nouveau sa présence avant d’enchaîner. Ne débranchez jamais l’alimentation à distance pendant une écriture ou une mise à jour.
+Cette commande lance une procédure OTA compatible avec le matériel et le mécanisme de mise à jour utilisé. Elle ne signifie pas que tous les appareils peuvent être flashés à distance de la même manière. Pour les appareils et bootloaders compatibles GDFU, consultez le [guide officiel MeshCore sur GDFU](https://blog.meshcore.io/2026/12/09/gdfu-intro) et testez la procédure sur table avant toute installation en hauteur.
 
-## Commandes à ne pas envoyer à distance sans plan de récupération
+Une mise à jour à distance doit toujours prévoir : firmware adapté au modèle exact, alimentation stable, chemin radio fiable, possibilité de retour USB et vérification de la version après redémarrage.
 
-Certaines commandes peuvent supprimer l’accès radio ou nécessitent explicitement une liaison série USB :
+## Sources officielles MeshCore
 
-- `set freq ...` : changement de fréquence réservé à l’USB dans la documentation MeshCore ;
-- `erase` : effacement complet et destructif du stockage ;
-- `get prv.key` : lecture de la clé privée, à ne jamais demander ni publier ;
-- `set radio ...` : une valeur incorrecte peut rendre le Repeater inaudible ;
-- `tempradio ...` : même temporaire, une mauvaise valeur peut interrompre la liaison ;
-- `start ota` : mise à jour firmware à distance, à réserver à une procédure testée avec le bon fichier et un plan de retour ;
-- `reboot`, `clkreboot` ou `poweroff` : à ne lancer que si quelqu’un peut confirmer le retour du nœud.
+- [FAQ MeshCore](https://docs.meshcore.io/faq/) — types de firmware, appareils compatibles, administration distante et préparation USB ;
+- [Référence officielle des commandes CLI](https://docs.meshcore.io/cli_commands) — commandes, paramètres et restrictions série ;
+- [Web Flasher MeshCore](https://flasher.meshcore.io/) — flash et configuration initiale ;
+- [Site officiel MeshCore](https://meshcore.io/) — application et ressources principales ;
+- [Guide officiel GDFU](https://blog.meshcore.io/2026/12/09/gdfu-intro) — mise à jour radio dédiée pour le matériel compatible.
 
-La référence officielle des commandes est disponible dans la [documentation CLI MeshCore](https://docs.meshcore.io/cli_commands). Les commandes et les restrictions peuvent évoluer avec le firmware : vérifiez toujours la version installée avant une opération de maintenance.
-
-## Dépannage de l’administration distante
-
-- **Le Repeater n’apparaît pas :** vérifiez l’antenne, l’alimentation, l’annonce, le profil `869.618,62.5,8,8` et la proximité du Companion.
-- **Le mot de passe est refusé :** ne multipliez pas les essais ; confirmez le mot de passe dans la fiche de maintenance ou revenez sur site avec l’USB.
-- **La connexion expire :** rapprochez-vous, essayez un autre chemin radio et attendez la prochaine annonce.
-- **Le Repeater redémarre mais ne revient pas :** attendez une annonce complète, puis vérifiez le profil radio avec une liaison USB si nécessaire.
-- **Une commande ne répond pas :** elle peut être réservée à l’USB, non supportée par cette version ou avoir été interrompue par un redémarrage.
-- **Le Repeater est devenu invisible après une modification radio :** n’envoyez pas d’autres commandes au hasard ; utilisez le plan de récupération USB.
-
-Avant toute intervention sensible, demandez un avis sur le [serveur Discord du Projet d’Interconnexion Normand](https://discord.gg/HnAfYUSU82) ou par e-mail à [projet.interconnection.normand@gmail.com](mailto:projet.interconnection.normand@gmail.com). Ne partagez jamais de clé privée, mot de passe, QR code, adresse exacte du site ou export complet de configuration.
+Pour une question concernant la configuration normande, demandez conseil sur le [serveur Discord du Projet d’Interconnexion Normand](https://discord.gg/HnAfYUSU82) ou par e-mail à [projet.interconnection.normand@gmail.com](mailto:projet.interconnection.normand@gmail.com). Ne partagez jamais de clé privée, mot de passe, QR code, adresse exacte du site ou export complet de configuration.
